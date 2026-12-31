@@ -1,0 +1,29 @@
+### Tạo thuốc
+POST http://localhost:8081/api/v1/medicines
+Content-Type: application/json
+
+{ "name": "Paracetamol", "quantity": 100, "price": 15000 }
+
+### Nhập kho (medicine-stock-events). Đổi id để thấy partition khác nhau
+POST http://localhost:8081/api/v1/medicines/1/stock
+Content-Type: application/json
+
+{ "type": "IMPORT", "quantity": 50 }
+
+### Xuất kho
+POST http://localhost:8081/api/v1/medicines/1/stock
+Content-Type: application/json
+
+{ "type": "EXPORT", "quantity": 20 }
+
+### Cập nhật giá (medicine-price-updates)
+PUT http://localhost:8081/api/v1/medicines/1/price
+Content-Type: application/json
+
+{ "price": 18000 }
+
+### Gửi thông báo qua mail (pharmacy-notifications)
+POST http://localhost:8081/api/v1/notifications
+Content-Type: application/json
+
+{ "email": "test@example.com" }
