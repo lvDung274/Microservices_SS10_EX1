@@ -1,5 +1,6 @@
-package com.example.notiservice.services;
+package com.example.noticeservice.services;
 
+import com.example.noticeservice.events.OrderEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.admin.NewTopic;
@@ -14,8 +15,6 @@ import org.springframework.stereotype.Service;
 public class MailListener {
     private final MailService mailService;
 
-    // khai báo partition ở cả consumer: nếu noti-service chạy trước,
-    // topic vẫn được tạo đúng số partition
     @Bean
     public NewTopic stockEventsTopic() {
         return TopicBuilder.name("medicine-stock-events").partitions(3).replicas(1).build();
@@ -37,8 +36,9 @@ public class MailListener {
             groupId = "stock-group",
             concurrency = "3"
     )
-    public void stockListener(String message) {
-        log.info("[STOCK] {}", message);
+    public void stockListener(OrderEvent event) {
+        log.info("[STOCK] orderId={}, medicineId={}, quantity={}, timestamp={}",
+                event.orderId(), event.medicineId(), event.quantity(), event.timestamp());
     }
 
     @KafkaListener(

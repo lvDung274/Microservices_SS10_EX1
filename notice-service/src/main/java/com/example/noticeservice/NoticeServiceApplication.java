@@ -1,13 +1,13 @@
-package com.example.notiservice;
+package com.example.noticeservice;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class NotiServiceApplication {
+public class NoticeServiceApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(NotiServiceApplication.class, args);
+        SpringApplication.run(NoticeServiceApplication.class, args);
     }
 
 }

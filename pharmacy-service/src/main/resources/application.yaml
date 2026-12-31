@@ -22,6 +22,9 @@ spring:
         key-serializer: org.apache.kafka.common.serialization.StringSerializer
         # muốn gửi đi kiểu dữ liệu phức tạp hơn -> JSON
         value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+        properties:
+          # header chỉ ghi bí danh "orderEvent", consumer tự ánh xạ sang lớp của nó
+          "[spring.json.type.mapping]": orderEvent:com.example.pharmacyservice.models.dto.event.OrderEvent
 
 server:
     port: 8081

@@ -4,7 +4,13 @@ Content-Type: application/json
 
 { "name": "Paracetamol", "quantity": 100, "price": 15000 }
 
-### Nhập kho (medicine-stock-events). Đổi id để thấy partition khác nhau
+### Bán thuốc / Thanh toán (medicine-stock-events). Đổi medicineId để thấy partition khác nhau
+POST http://localhost:8081/api/v1/orders
+Content-Type: application/json
+
+{ "medicineId": 1, "quantity": 2 }
+
+### Nhập kho
 POST http://localhost:8081/api/v1/medicines/1/stock
 Content-Type: application/json
 

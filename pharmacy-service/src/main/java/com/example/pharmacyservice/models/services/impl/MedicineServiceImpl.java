@@ -1,7 +1,9 @@
 package com.example.pharmacyservice.models.services.impl;
 
+import com.example.pharmacyservice.models.dto.event.OrderEvent;
 import com.example.pharmacyservice.models.dto.req.MedicineReq;
 import com.example.pharmacyservice.models.dto.req.NotificationReq;
+import com.example.pharmacyservice.models.dto.req.OrderReq;
 import com.example.pharmacyservice.models.dto.req.PriceReq;
 import com.example.pharmacyservice.models.dto.req.StockReq;
 import com.example.pharmacyservice.models.dto.req.StockType;
@@ -17,6 +19,9 @@ import org.springframework.kafka.config.TopicBuilder;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.time.Instant;
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -59,14 +64,25 @@ public class MedicineServiceImpl implements MedicineService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Not enough stock");
         }
         medicine.setQuantity(remaining);
-        Medicine saved = medicineRepository.save(medicine);
+        return medicineRepository.save(medicine);
+    }
 
-        // thực hiện hành động producer gửi vào kafka
-        send("medicine-stock-events",
-                String.valueOf(id),
-                req.type() + " medicineId=" + id + ", quantity=" + req.quantity() + ", remaining=" + remaining);
+    @Override
+    public OrderEvent sell(OrderReq req) {
+        // trừ tồn kho trước, lưu thành công mới gửi sự kiện
+        changeStock(req.medicineId(), new StockReq(StockType.EXPORT, req.quantity()));
 
-        return saved;
+        OrderEvent event = new OrderEvent(
+                UUID.randomUUID().toString(),
+                req.medicineId(),
+                req.quantity(),
+                Instant.now()
+        );
+
+        // key = medicineId: cùng loại thuốc luôn vào cùng một partition
+        send("medicine-stock-events", String.valueOf(event.medicineId()), event);
+
+        return event;
     }
 
     @Override
@@ -92,14 +108,15 @@ public class MedicineServiceImpl implements MedicineService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Medicine not found"));
     }
 
-    private void send(String topic, String key, String value) {
+    private void send(String topic, String key, Object value) {
         kafkaTemplate.send(topic, key, value)
                 .whenComplete((result, error) -> {
                     if (error != null) {
-                        log.error("Không thể gửi được thông tin đi");
+                        log.error("Không thể gửi được thông tin đi, topic={}, key={}", topic, key, error);
                     } else {
-                        log.info("topic={}, partition={}, offset={}",
+                        log.info("topic={}, key={}, partition={}, offset={}",
                                 topic,
+                                key,
                                 result.getRecordMetadata().partition(),
                                 result.getRecordMetadata().offset()
                         );

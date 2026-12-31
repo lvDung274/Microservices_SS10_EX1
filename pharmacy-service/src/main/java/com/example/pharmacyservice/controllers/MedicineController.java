@@ -2,6 +2,7 @@ package com.example.pharmacyservice.controllers;
 
 import com.example.pharmacyservice.models.dto.req.MedicineReq;
 import com.example.pharmacyservice.models.dto.req.NotificationReq;
+import com.example.pharmacyservice.models.dto.req.OrderReq;
 import com.example.pharmacyservice.models.dto.req.PriceReq;
 import com.example.pharmacyservice.models.dto.req.StockReq;
 import com.example.pharmacyservice.models.services.MedicineService;
@@ -24,6 +25,12 @@ public class MedicineController {
     @PostMapping("/medicines/{id}/stock")
     public ResponseEntity<?> changeStock(@PathVariable Long id, @Valid @RequestBody StockReq req) {
         return ResponseEntity.ok().body(medicineService.changeStock(id, req));
+    }
+
+    // bán thuốc (nhân viên bấm "Thanh toán")
+    @PostMapping("/orders")
+    public ResponseEntity<?> sell(@Valid @RequestBody OrderReq req) {
+        return ResponseEntity.ok().body(medicineService.sell(req));
     }
 
     @PutMapping("/medicines/{id}/price")

@@ -1,4 +1,4 @@
-package com.example.notiservice.services;
+package com.example.noticeservice.services;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailSender;
